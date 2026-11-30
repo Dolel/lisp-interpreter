@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 #include "mpc.h"
 #include "ErrorHandler.h"
 #include <editline/readline.h>
@@ -26,6 +27,9 @@ mpc_parser_t* setup_parsing(){
 }
 
 pval process_operation(pval x, pval y, char* op){
+	if (x.type == PVAL_ERR) {return x;}
+	if (y.type == PVAL_ERR) {return y;}
+
 	if (strcmp(op, "+") == 0) {return pval_num(x.num+y.num);}
 	if (strcmp(op, "-") == 0) {return pval_num(x.num-y.num);}
 	if (strcmp(op, "*") == 0) {return pval_num(x.num*y.num);}
@@ -36,7 +40,8 @@ pval process_operation(pval x, pval y, char* op){
 pval get_num_rec(mpc_ast_t* tree){
 	
 	if (strstr(tree->tag, "number")){
-		long x = atoi(tree->contents);
+		errno = 0;
+		long x = strtol(tree->contents, NULL, 10);
 		return errno != ERANGE ? pval_num(x) : pval_err(NOT_A_NUM);
 	}
 	
@@ -46,6 +51,7 @@ pval get_num_rec(mpc_ast_t* tree){
 	int i = 3;
 	
 	while (strstr(tree->children[i]->tag, "expression")){
+		if (x.type == PVAL_ERR) {return x;}
 		x = process_operation(x, get_num_rec(tree->children[i]), op);
 		i++;
 	}

@@ -7,7 +7,7 @@ Interpréteur interactif (REPL) d'un petit langage de type Lisp, écrit en C.
 - Expressions arithmétiques en **notation polonaise** (préfixe), imbriquées : `+ 1 (* 2 3)`
 - Opérateurs `+ - * /` sur des entiers, avec un nombre quelconque d'opérandes
 - Évaluation récursive de l'arbre syntaxique (AST)
-- Gestion des erreurs : division par zéro, nombre invalide, opérateur inconnu
+- Gestion des erreurs, propagées depuis les sous-expressions : division par zéro, nombre invalide (dépassement), opérateur inconnu
 - Historique des commandes (editline)
 
 ```
@@ -15,7 +15,7 @@ program> + 1 2
 3
 program> * 2 (+ 3 4)
 14
-program> / 10 0
+program> + 1 (/ 10 0)
 Error: Zero division error.
 ```
 
@@ -34,5 +34,4 @@ gcc -std=c99 -Wall hello_world.c mpc.c ErrorHandler.c -ledit -lm -o lisp
 | `mpc.c/.h` | Bibliothèque mpc (Daniel Holden, licence BSD), incluse telle quelle |
 
 ## Pistes
-- Propager les erreurs des sous-expressions
 - Variables, fonctions, listes (S-expressions et Q-expressions)
